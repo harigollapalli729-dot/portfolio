@@ -23,9 +23,7 @@
     (function () {
       try {
         var saved = localStorage.getItem("portfolio-theme");
-        var theme = saved === "light" || saved === "dark"
-          ? saved
-          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.getElementById("theme-color-meta");
         if (meta) meta.setAttribute("content", theme === "light" ? "#f4f7fc" : "#030712");

@@ -902,14 +902,14 @@ ul {
 }
 
 .chip-top {
-  top: -22px;
-  right: -14px;
+  top: -54px;
+  right: 8px;
   border-color: rgba(168, 85, 247, 0.36);
 }
 
 .chip-bottom {
-  bottom: -24px;
-  left: -20px;
+  bottom: -56px;
+  left: 8px;
   animation-delay: -3s;
 }
 
