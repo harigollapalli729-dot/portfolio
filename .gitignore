@@ -14,6 +14,8 @@ env/
 # Local runtime data
 data/*.db
 data/*.sqlite3
+data/portfolio.json
+static/assets/uploads/
 
 # OS / Editor
 .DS_Store

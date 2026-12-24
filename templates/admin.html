@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Admin | Manage Content &amp; Photo</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin-body">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="aurora-orb orb-blue"></div>
+    <div class="aurora-orb orb-purple"></div>
+  </div>
+
+  {% if not authenticated %}
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <main class="admin-login-wrap">
+    <div class="glass-card admin-login-card">
+      <div class="login-brand">
+        <span class="brand-mark">HC<span>.</span></span>
+        <div>
+          <h1>Portfolio Admin</h1>
+          <p>Edit details, skills, projects &amp; profile photo</p>
+        </div>
+      </div>
+
+      {% if not password_configured %}
+      <div class="admin-alert warning">
+        <strong>Setup Required:</strong> Set the <code>ADMIN_PASSWORD</code> environment variable in Vercel / Render (or your local <code>.env</code>) and restart to enable admin login.
+      </div>
+      {% else %}
+      <form id="login-form">
+        <div class="form-group">
+          <label for="admin-password">Admin Password</label>
+          <input type="password" id="admin-password" name="password" class="form-control" placeholder="Enter your admin password" required autocomplete="current-password" autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-btn">Sign In to Admin</button>
+        <div id="login-status" class="form-status" role="alert"></div>
+      </form>
+      {% endif %}
+
+      <div class="login-footer">
+        <a href="/" class="admin-back-link">← Back to Portfolio</a>
+        <button type="button" class="theme-toggle" id="admin-theme-toggle" aria-label="Toggle Dark / Light mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  {% else %}
+  <!-- ==================== ADMIN DASHBOARD ==================== -->
+  <header class="admin-topbar">
+    <div class="container admin-topbar-inner">
+      <a href="/" class="brand-logo">
+        <span class="brand-mark">{{ profile.brand_mark }}<span>.</span></span>
+        <span class="brand-name">Admin Studio</span>
+      </a>
+
+      <div class="admin-top-actions">
+        <button type="button" class="theme-toggle" id="admin-theme-toggle" aria-label="Toggle Dark / Light mode" title="Toggle Dark / Light mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a href="/" target="_blank" class="btn btn-glass btn-sm">View Site ↗</a>
+        <button type="button" class="btn btn-primary btn-sm" id="save-all-btn">Save Changes</button>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-layout">
+    <!-- Sidebar Tabs -->
+    <aside class="glass-card admin-sidebar" aria-label="Admin sections">
+      <button type="button" class="admin-tab active" data-tab="identity">Identity &amp; Hero</button>
+      <button type="button" class="admin-tab" data-tab="photo">Profile Photo</button>
+      <button type="button" class="admin-tab" data-tab="about">About &amp; Education</button>
+      <button type="button" class="admin-tab" data-tab="skills">Skills</button>
+      <button type="button" class="admin-tab" data-tab="projects">Projects</button>
+      <button type="button" class="admin-tab" data-tab="messages">Messages</button>
+      <button type="button" class="admin-tab" data-tab="backup">Backup &amp; Reset</button>
+    </aside>
+
+    <!-- Main Editor Panel -->
+    <section class="admin-main">
+      {% if is_vercel %}
+      <div class="admin-alert info">
+        <strong>Vercel Serverless Note:</strong> Edits and uploaded photos are saved in <code>/tmp</code> on the active serverless instance (they may reset after cold starts/redeploys). Use <strong>Backup &amp; Reset → Export JSON</strong> to save a permanent copy you can commit to GitHub or import anytime!
+      </div>
+      {% endif %}
+
+      <!-- Tab: Identity & Hero -->
+      <div class="glass-card admin-panel active" data-panel="identity">
+        <h2>Identity, Hero &amp; Social Links</h2>
+        <p class="panel-sub">Update your name, animated role titles, introduction, email, GitHub, and LinkedIn links.</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-full-name">Full Name</label>
+            <input type="text" id="f-full-name" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="f-brand-name">Navbar Brand Name</label>
+            <input type="text" id="f-brand-name" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-first-line">Hero Name Line 1 (Gradient)</label>
+            <input type="text" id="f-first-line" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="f-last-line">Hero Name Line 2</label>
+            <input type="text" id="f-last-line" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-brand-mark">Logo Monogram (max 4 chars)</label>
+            <input type="text" id="f-brand-mark" class="form-control" maxlength="6">
+          </div>
+          <div class="form-group">
+            <label for="f-greeting">Greeting Text</label>
+            <input type="text" id="f-greeting" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="f-availability">Availability Badge</label>
+          <input type="text" id="f-availability" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="f-roles">Animated Roles (one per line)</label>
+          <textarea id="f-roles" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="f-hero-summary">Hero Introduction</label>
+          <textarea id="f-hero-summary" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-email">Email Address</label>
+            <input type="email" id="f-email" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="f-github-handle">GitHub Username</label>
+            <input type="text" id="f-github-handle" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-github-url">GitHub Profile URL</label>
+            <input type="url" id="f-github-url" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="f-linkedin-url">LinkedIn URL (leave blank for "Soon")</label>
+            <input type="url" id="f-linkedin-url" class="form-control" placeholder="https://linkedin.com/in/...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Profile Photo -->
+      <div class="glass-card admin-panel" data-panel="photo">
+        <h2>Profile Photo</h2>
+        <p class="panel-sub">Upload a JPG, PNG, WebP, or GIF portrait (max {{ max_photo_mb }} MB). It displays in a glowing glass frame in your Hero section.</p>
+
+        <div class="photo-editor-grid">
+          <div class="photo-preview-box" id="photo-preview-box">
+            {% if profile.has_photo %}
+            <img src="/api/photo?v={{ profile.photo_version }}" alt="Current profile photo" id="photo-preview-img">
+            {% else %}
+            <div class="photo-empty" id="photo-empty">
+              <span>{{ profile.brand_mark }}</span>
+              <small>No photo uploaded yet</small>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="photo-controls">
+            <label class="dropzone" for="photo-input" id="photo-dropzone">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28" height="28"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <strong>Click to choose photo</strong>
+              <span>or drag &amp; drop here (JPG, PNG, WebP, GIF · max {{ max_photo_mb }} MB)</span>
+              <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            </label>
+
+            <div class="photo-btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="upload-photo-btn">Upload Photo</button>
+              <button type="button" class="btn btn-outline btn-sm" id="delete-photo-btn">Remove Photo</button>
+            </div>
+            <p class="helper-text" id="photo-file-label">No new file selected.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: About & Education -->
+      <div class="glass-card admin-panel" data-panel="about">
+        <h2>About Me, Education &amp; Resume</h2>
+        <p class="panel-sub">Update your story, career objective, academic details, coursework, and resume callout copy.</p>
+
+        <div class="form-group">
+          <label for="f-about-heading">About Heading</label>
+          <input type="text" id="f-about-heading" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="f-about-paragraphs">About Paragraphs (separate each paragraph with a blank line)</label>
+          <textarea id="f-about-paragraphs" class="form-control" rows="6"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="f-career-objective">Career Objective</label>
+          <textarea id="f-career-objective" class="form-control" rows="3"></textarea>
+        </div>
+
+        <hr class="admin-divider">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-edu-degree">Degree / Program</label>
+            <input type="text" id="f-edu-degree" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="f-edu-college">College / Institution</label>
+            <input type="text" id="f-edu-college" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-edu-year">Academic Year</label>
+            <input type="text" id="f-edu-year" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="f-edu-status">Status Badge</label>
+            <input type="text" id="f-edu-status" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="f-edu-desc">Education Description</label>
+          <textarea id="f-edu-desc" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="f-edu-coursework">Coursework Chips (comma-separated)</label>
+          <input type="text" id="f-edu-coursework" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="f-edu-focus">Current Focus Areas (one per line)</label>
+          <textarea id="f-edu-focus" class="form-control" rows="4"></textarea>
+        </div>
+
+        <hr class="admin-divider">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-resume-heading">Resume Section Heading</label>
+            <input type="text" id="f-resume-heading" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="f-resume-updated">Resume Updated Label</label>
+            <input type="text" id="f-resume-updated" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="f-resume-summary">Resume Description</label>
+          <textarea id="f-resume-summary" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-avail-heading">Contact Availability Heading</label>
+            <input type="text" id="f-avail-heading" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="f-avail-text">Contact Availability Text</label>
+            <input type="text" id="f-avail-text" class="form-control">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Skills -->
+      <div class="glass-card admin-panel" data-panel="skills">
+        <div class="panel-header-row">
+          <div>
+            <h2>Skills Manager</h2>
+            <p class="panel-sub">Add, edit, adjust proficiency levels, or remove skills.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="add-skill-btn">+ Add Skill</button>
+        </div>
+        <div id="skills-editor-list" class="repeater-list"></div>
+      </div>
+
+      <!-- Tab: Projects -->
+      <div class="glass-card admin-panel" data-panel="projects">
+        <div class="panel-header-row">
+          <div>
+            <h2>Projects Manager</h2>
+            <p class="panel-sub">Add, edit, update GitHub links, tech tags, and case studies.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="add-project-btn">+ Add Project</button>
+        </div>
+        <div id="projects-editor-list" class="repeater-list"></div>
+      </div>
+
+      <!-- Tab: Messages -->
+      <div class="glass-card admin-panel" data-panel="messages">
+        <div class="panel-header-row">
+          <div>
+            <h2>Contact Messages</h2>
+            <p class="panel-sub">Submissions received via your portfolio contact form.</p>
+          </div>
+          <button type="button" class="btn btn-glass btn-sm" id="refresh-messages-btn">Refresh</button>
+        </div>
+        <div id="messages-list" class="messages-list">
+          <p class="helper-text">Loading messages...</p>
+        </div>
+      </div>
+
+      <!-- Tab: Backup & Reset -->
+      <div class="glass-card admin-panel" data-panel="backup">
+        <h2>Backup, Import &amp; Reset</h2>
+        <p class="panel-sub">Export your portfolio configuration as JSON anytime, import a saved backup, or reset to default content.</p>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="export-json-btn">Export JSON Backup</button>
+          <label class="btn btn-glass btn-sm" for="import-json-input" style="cursor:pointer;">
+            Import JSON
+            <input type="file" id="import-json-input" accept="application/json" hidden>
+          </label>
+          <button type="button" class="btn btn-outline btn-sm" id="reset-defaults-btn">Reset to Defaults</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  {% endif %}
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toast-text">Done</span>
+  </div>
+
+  {% if authenticated %}
+  <script>
+    window.ADMIN_BOOTSTRAP = {
+      csrfToken: {{ csrf_token | tojson }},
+      data: {{ profile | tojson }}
+    };
+  </script>
+  {% endif %}
+  <script src="/static/js/admin.js" defer></script>
+</body>
+</html>

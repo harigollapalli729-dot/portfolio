@@ -1,27 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hari Chakradhar Gollapalli | Full Stack &amp; Frontend Developer</title>
-  <meta name="description" content="Personal developer portfolio of Hari Chakradhar Gollapalli — Full Stack Developer, Frontend Developer, and Diploma in CSE (AI) scholar at GIET Polytechnic College (2026–2027).">
-  <meta name="keywords" content="Hari Chakradhar Gollapalli, Full Stack Developer, Frontend Developer, GIET Polytechnic College, Diploma CSE AI, Python, JavaScript, HTML, CSS, Java, SQL, PHP, Portfolio">
-  <meta name="author" content="Hari Chakradhar Gollapalli">
+  <title>{{ profile.full_name }} | Full Stack &amp; Frontend Developer</title>
+  <meta name="description" content="Personal developer portfolio of {{ profile.full_name }} — Full Stack Developer, Frontend Developer, and {{ profile.education.degree }} at {{ profile.education.college }} ({{ profile.education.academic_year }}).">
+  <meta name="author" content="{{ profile.full_name }}">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#030712">
+  <meta name="theme-color" content="#030712" id="theme-color-meta">
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Hari Chakradhar Gollapalli — Full Stack &amp; Frontend Developer">
-  <meta property="og:description" content="Modern, responsive portfolio showcasing web engineering projects, skills in Python, JavaScript, Java, SQL &amp; PHP, and Diploma CSE (AI) journey at GIET Polytechnic College.">
+  <meta property="og:title" content="{{ profile.full_name }} — Full Stack &amp; Frontend Developer">
+  <meta property="og:description" content="{{ profile.hero_summary }}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Hari Chakradhar Gollapalli | Developer Portfolio">
-  <meta name="twitter:description" content="Full Stack Developer · Frontend Developer · Diploma in CSE (AI), GIET Polytechnic College (2026–2027).">
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg">
 
-  <!-- Typography: Space Grotesk + Inter + JetBrains Mono -->
+  <!-- Zero-flash theme initialization -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        var theme = saved === "light" || saved === "dark"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("theme-color-meta");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f4f7fc" : "#030712");
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -29,28 +41,24 @@
   <!-- Stylesheet -->
   <link rel="stylesheet" href="/static/css/styles.css">
 
-  <!-- SEO Structured Data -->
+  <!-- Structured Data -->
   <script type="application/ld+json">
-  {
+  {{ {
     "@context": "https://schema.org",
     "@type": "Person",
-    "name": "Hari Chakradhar Gollapalli",
-    "jobTitle": ["Full Stack Developer", "Frontend Developer"],
-    "email": "mailto:harigollapalli729@gmail.com",
-    "sameAs": ["https://github.com/harigollapalli729-dot"],
-    "alumniOf": {
-      "@type": "EducationalOrganization",
-      "name": "GIET Polytechnic College"
-    },
-    "knowsAbout": ["HTML5", "CSS3", "JavaScript", "Python", "Java", "SQL", "PHP", "Communication", "Artificial Intelligence", "Full Stack Web Development"]
-  }
+    "name": profile.full_name,
+    "jobTitle": profile.roles[:2],
+    "email": "mailto:" ~ profile.email,
+    "sameAs": ([profile.github_url] if profile.github_url else []) + ([profile.linkedin_url] if profile.linkedin_url else []),
+    "alumniOf": {"@type": "EducationalOrganization", "name": profile.education.college}
+  } | tojson }}
   </script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Ambient Dark Navy, Electric Blue & Purple Background -->
+  <!-- Ambient Background -->
   <div class="ambient-bg" aria-hidden="true">
     <canvas id="particles-canvas"></canvas>
     <div class="grid-overlay"></div>
@@ -62,9 +70,9 @@
   <!-- Sticky Navigation Header -->
   <header class="site-header" id="site-header">
     <div class="container nav-inner">
-      <a href="#home" class="brand-logo" aria-label="Hari Chakradhar Gollapalli Home">
-        <span class="brand-mark">HC<span>.</span></span>
-        <span class="brand-name">Hari Chakradhar</span>
+      <a href="#home" class="brand-logo" aria-label="{{ profile.full_name }} Home">
+        <span class="brand-mark">{{ profile.brand_mark }}<span>.</span></span>
+        <span class="brand-name">{{ profile.brand_name }}</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
@@ -77,6 +85,25 @@
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode" title="Toggle Dark / Light mode">
+          <!-- Moon shown in dark mode -->
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <!-- Sun shown in light mode -->
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
         <a href="/api/resume" class="btn btn-glass btn-sm" data-resume-download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -116,29 +143,24 @@
     <section id="home" class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
+          {% if profile.availability %}
           <div class="status-badge">
             <span class="pulse-dot" aria-hidden="true"></span>
-            Open to Internships &amp; Collaborations · 2026–2027
+            {{ profile.availability }}
           </div>
+          {% endif %}
 
           <h1 class="hero-title">
-            <span class="hero-greeting">Hello, I’m</span>
-            <span class="gradient-text">Hari Chakradhar</span><br>
-            Gollapalli
+            <span class="hero-greeting">{{ profile.greeting }}</span>
+            <span class="gradient-text">{{ profile.first_line_name or profile.full_name }}</span>{% if profile.last_line_name %}<br>{{ profile.last_line_name }}{% endif %}
           </h1>
 
           <div class="hero-role-line" aria-live="polite">
             <span class="role-prefix">Building as a</span>
-            <span class="typed-role" id="typed-role">Full Stack Developer</span><span class="typed-cursor" aria-hidden="true"></span>
+            <span class="typed-role" id="typed-role">{{ profile.roles[0] if profile.roles else 'Full Stack Developer' }}</span><span class="typed-cursor" aria-hidden="true"></span>
           </div>
 
-          <p class="hero-description">
-            <strong>Full Stack &amp; Frontend Developer</strong> pursuing a
-            <strong>Diploma in CSE (Artificial Intelligence)</strong> at
-            <strong>GIET Polytechnic College</strong> (2026–2027). I design
-            responsive, high-craft web interfaces and engineer practical backend
-            solutions with Python, PHP, Java, and SQL.
-          </p>
+          <p class="hero-description">{{ profile.hero_summary }}</p>
 
           <div class="hero-ctas">
             <a href="#projects" class="btn btn-primary">
@@ -148,9 +170,7 @@
                 <polyline points="12 5 19 12 12 19"/>
               </svg>
             </a>
-            <a href="#contact" class="btn btn-glass">
-              Contact Me
-            </a>
+            <a href="#contact" class="btn btn-glass">Contact Me</a>
             <a href="/api/resume" class="btn btn-outline" data-resume-download>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -162,30 +182,55 @@
           </div>
 
           <div class="hero-socials" aria-label="Developer profiles">
-            <a href="https://github.com/harigollapalli729-dot" target="_blank" rel="noopener noreferrer" class="social-pill">
+            {% if profile.github_url %}
+            <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" class="social-pill">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.02 11.02 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.06.79 2.14v3.17c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/>
               </svg>
               GitHub
             </a>
-            <a href="mailto:harigollapalli729@gmail.com" class="social-pill">
+            {% endif %}
+            <a href="mailto:{{ profile.email }}" class="social-pill">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="4" width="20" height="16" rx="2"/>
                 <polyline points="22,6 12,13 2,6"/>
               </svg>
-              harigollapalli729@gmail.com
+              {{ profile.email }}
             </a>
+            {% if profile.linkedin_url %}
+            <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="social-pill">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+              LinkedIn
+            </a>
+            {% else %}
             <button type="button" class="social-pill social-pill-muted" data-linkedin-placeholder>
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
               </svg>
               LinkedIn (Soon)
             </button>
+            {% endif %}
           </div>
         </div>
 
-        <!-- Interactive Glass IDE Profile Card -->
+        <!-- Hero Right Visual: Optional Uploaded Photo + Developer Terminal -->
         <div class="hero-visual">
+          {% if profile.has_photo %}
+          <div class="hero-photo-wrap">
+            <div class="hero-photo-ring">
+              <div class="hero-photo-inner">
+                <img src="/api/photo?v={{ profile.photo_version }}" alt="Portrait of {{ profile.full_name }}" class="hero-photo-img">
+              </div>
+              <span class="hero-photo-badge">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                {{ profile.brand_name }}
+              </span>
+            </div>
+          </div>
+          {% endif %}
+
           <div class="terminal-card" id="terminal-card">
             <div class="terminal-glow-bar" aria-hidden="true"></div>
             <div class="terminal-header">
@@ -197,32 +242,27 @@
               <span class="terminal-filename">hari_profile.py</span>
               <span class="terminal-lang">Python 3.12</span>
             </div>
-            <div class="terminal-body" role="img" aria-label="Python code representation of Hari Chakradhar Gollapalli's developer profile">
+            <div class="terminal-body" role="img" aria-label="Python code representation of {{ profile.full_name }}'s developer profile">
               <div class="code-line"><span class="ln">1</span><span><span class="tok-kw">class</span> <span class="tok-cls">DeveloperProfile</span><span class="tok-punc">:</span></span></div>
-              <div class="code-line"><span class="ln">2</span><span>    <span class="tok-key">name</span> <span class="tok-punc">=</span> <span class="tok-str">"Hari Chakradhar Gollapalli"</span></span></div>
-              <div class="code-line"><span class="ln">3</span><span>    <span class="tok-key">roles</span> <span class="tok-punc">=</span> <span class="tok-punc">[</span><span class="tok-str">"Full Stack Dev"</span><span class="tok-punc">,</span> <span class="tok-str">"Frontend Dev"</span><span class="tok-punc">]</span></span></div>
-              <div class="code-line"><span class="ln">4</span><span>    <span class="tok-key">program</span> <span class="tok-punc">=</span> <span class="tok-str">"Diploma in CSE (AI)"</span></span></div>
-              <div class="code-line"><span class="ln">5</span><span>    <span class="tok-key">college</span> <span class="tok-punc">=</span> <span class="tok-str">"GIET Polytechnic College"</span></span></div>
-              <div class="code-line"><span class="ln">6</span><span>    <span class="tok-key">year</span> <span class="tok-punc">=</span> <span class="tok-str">"2026–2027"</span></span></div>
+              <div class="code-line"><span class="ln">2</span><span>    <span class="tok-key">name</span> <span class="tok-punc">=</span> <span class="tok-str">"{{ profile.full_name }}"</span></span></div>
+              <div class="code-line"><span class="ln">3</span><span>    <span class="tok-key">roles</span> <span class="tok-punc">=</span> <span class="tok-punc">[</span>{% for r in profile.roles[:2] %}<span class="tok-str">"{{ r }}"</span>{% if not loop.last %}<span class="tok-punc">, </span>{% endif %}{% endfor %}<span class="tok-punc">]</span></span></div>
+              <div class="code-line"><span class="ln">4</span><span>    <span class="tok-key">program</span> <span class="tok-punc">=</span> <span class="tok-str">"{{ profile.education.degree }}"</span></span></div>
+              <div class="code-line"><span class="ln">5</span><span>    <span class="tok-key">college</span> <span class="tok-punc">=</span> <span class="tok-str">"{{ profile.education.college }}"</span></span></div>
+              <div class="code-line"><span class="ln">6</span><span>    <span class="tok-key">year</span> <span class="tok-punc">=</span> <span class="tok-str">"{{ profile.education.academic_year }}"</span></span></div>
               <div class="code-line"><span class="ln">7</span><span></span></div>
-              <div class="code-line"><span class="ln">8</span><span>    <span class="tok-key">stack</span> <span class="tok-punc">=</span> <span class="tok-punc">{</span></span></div>
-              <div class="code-line"><span class="ln">9</span><span>        <span class="tok-str">"frontend"</span><span class="tok-punc">:</span> <span class="tok-punc">[</span><span class="tok-str">"HTML5"</span><span class="tok-punc">,</span> <span class="tok-str">"CSS3"</span><span class="tok-punc">,</span> <span class="tok-str">"JavaScript"</span><span class="tok-punc">],</span></span></div>
-              <div class="code-line"><span class="ln">10</span><span>        <span class="tok-str">"backend"</span><span class="tok-punc">:</span>  <span class="tok-punc">[</span><span class="tok-str">"Python"</span><span class="tok-punc">,</span> <span class="tok-str">"PHP"</span><span class="tok-punc">,</span> <span class="tok-str">"Java"</span><span class="tok-punc">],</span></span></div>
-              <div class="code-line"><span class="ln">11</span><span>        <span class="tok-str">"data"</span><span class="tok-punc">:</span>     <span class="tok-punc">[</span><span class="tok-str">"SQL"</span><span class="tok-punc">],</span></span></div>
-              <div class="code-line"><span class="ln">12</span><span>    <span class="tok-punc">}</span></span></div>
-              <div class="code-line"><span class="ln">13</span><span></span></div>
-              <div class="code-line"><span class="ln">14</span><span>    <span class="tok-kw">def</span> <span class="tok-fn">mission</span><span class="tok-punc">(</span><span class="tok-key">self</span><span class="tok-punc">)</span> <span class="tok-punc">-&gt;</span> <span class="tok-cls">str</span><span class="tok-punc">:</span></span></div>
-              <div class="code-line"><span class="ln">15</span><span>        <span class="tok-kw">return</span> <span class="tok-str">"Build clean, impactful web software."</span></span></div>
+              <div class="code-line"><span class="ln">8</span><span>    <span class="tok-kw">def</span> <span class="tok-fn">mission</span><span class="tok-punc">(</span><span class="tok-key">self</span><span class="tok-punc">)</span> <span class="tok-punc">-&gt;</span> <span class="tok-cls">str</span><span class="tok-punc">:</span></span></div>
+              <div class="code-line"><span class="ln">9</span><span>        <span class="tok-kw">return</span> <span class="tok-str">"Build clean, impactful web software."</span></span></div>
             </div>
             <div class="terminal-footer">
               <span class="status-ok">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>
-                Ready to deploy
+                Live on Vercel
               </span>
-              <span>Render · GitHub</span>
+              <span>GitHub · Render</span>
             </div>
           </div>
 
+          {% if not profile.has_photo %}
           <div class="floating-chip chip-top" aria-hidden="true">
             <div class="chip-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -233,7 +273,7 @@
             </div>
             <div>
               <span class="chip-title">Diploma CSE (AI)</span>
-              <span class="chip-sub">2026–2027</span>
+              <span class="chip-sub">{{ profile.education.academic_year }}</span>
             </div>
           </div>
 
@@ -249,6 +289,7 @@
               <span class="chip-sub">UI · API · SQL</span>
             </div>
           </div>
+          {% endif %}
         </div>
       </div>
 
@@ -261,26 +302,13 @@
     <!-- ==================== QUICK METRICS ==================== -->
     <section class="metrics-strip" aria-label="Portfolio highlights">
       <div class="container metrics-grid">
-        <div class="glass-card metric-card reveal">
-          <div class="metric-value">2026–27</div>
-          <div class="metric-label">Academic Year</div>
-          <div class="metric-detail">Diploma CSE (AI) · GIET</div>
+        {% for m in profile.metrics %}
+        <div class="glass-card metric-card reveal{% if loop.index > 1 %} reveal-delay-{{ [loop.index - 1, 3] | min }}{% endif %}">
+          <div class="metric-value">{{ m.value }}</div>
+          <div class="metric-label">{{ m.label }}</div>
+          <div class="metric-detail">{{ m.detail }}</div>
         </div>
-        <div class="glass-card metric-card reveal reveal-delay-1">
-          <div class="metric-value">2</div>
-          <div class="metric-label">Featured Projects</div>
-          <div class="metric-detail">Full-stack practical systems</div>
-        </div>
-        <div class="glass-card metric-card reveal reveal-delay-2">
-          <div class="metric-value">8</div>
-          <div class="metric-label">Core Competencies</div>
-          <div class="metric-detail">Web, Backend, Data &amp; Soft Skills</div>
-        </div>
-        <div class="glass-card metric-card reveal reveal-delay-3">
-          <div class="metric-value">100%</div>
-          <div class="metric-label">Responsive &amp; Accessible</div>
-          <div class="metric-detail">Desktop, Tablet &amp; Mobile</div>
-        </div>
+        {% endfor %}
       </div>
     </section>
 
@@ -297,16 +325,10 @@
 
         <div class="about-grid">
           <article class="glass-card about-story reveal">
-            <h3>Developer Background</h3>
-            <p>
-              I am <strong>Hari Chakradhar Gollapalli</strong>, a dedicated Full Stack and Frontend Developer currently pursuing my <strong>Diploma in Computer Science &amp; Engineering (Artificial Intelligence)</strong> at <strong>GIET Polytechnic College</strong> for the academic year <strong>2026–2027</strong>.
-            </p>
-            <p>
-              My engineering journey blends strong fundamentals in semantic <strong>HTML5, CSS3, and modern JavaScript</strong> with reliable server-side and database development using <strong>Python, PHP, Java, and SQL</strong>. I enjoy designing structured interfaces, planning clean relational schemas, and thinking carefully about how users interact with every screen.
-            </p>
-            <p>
-              Beyond code, I value clear communication, structured documentation, and collaborative problem-solving—skills that help translate ideas into dependable products that work smoothly for end users.
-            </p>
+            <h3>{{ profile.about_heading }}</h3>
+            {% for para in profile.about_paragraphs %}
+            <p>{{ para }}</p>
+            {% endfor %}
 
             <div class="objective-box">
               <div class="objective-label">
@@ -317,9 +339,7 @@
                 </svg>
                 Career Objective
               </div>
-              <p>
-                To grow as a versatile Full Stack &amp; Frontend Developer in a collaborative engineering team—applying modern web technologies, AI foundations, and clean software architecture to ship reliable, user-centered applications.
-              </p>
+              <p>{{ profile.career_objective }}</p>
             </div>
           </article>
 
@@ -328,8 +348,7 @@
               <div class="pillar-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="3" width="18" height="18" rx="3"/>
-                  <path d="M3 9h18"/>
-                  <path d="M9 21V9"/>
+                  <path d="M3 9h18"/><path d="M9 21V9"/>
                 </svg>
               </div>
               <div>
@@ -394,176 +413,47 @@
         </div>
 
         <div class="filter-tabs reveal" role="tablist" aria-label="Filter skills by category">
-          <button type="button" class="filter-tab active" data-skill-filter="all" role="tab" aria-selected="true">All Skills (8)</button>
+          <button type="button" class="filter-tab active" data-skill-filter="all" role="tab" aria-selected="true">All Skills ({{ profile.skills | length }})</button>
           <button type="button" class="filter-tab" data-skill-filter="frontend" role="tab" aria-selected="false">Frontend</button>
           <button type="button" class="filter-tab" data-skill-filter="backend" role="tab" aria-selected="false">Backend &amp; Data</button>
           <button type="button" class="filter-tab" data-skill-filter="core" role="tab" aria-selected="false">Core &amp; Soft Skills</button>
         </div>
 
         <div class="skills-grid">
-          <!-- HTML -->
-          <article class="glass-card skill-card reveal" data-skill-category="frontend">
+          {% for sk in profile.skills %}
+          <article class="glass-card skill-card reveal{% if loop.index0 % 4 > 0 %} reveal-delay-{{ loop.index0 % 4 }}{% endif %}" data-skill-category="{{ sk.category }}">
             <div class="skill-top">
-              <div class="skill-icon" style="color:#fb923c;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="4 3 20 3 18.5 18 12 21 5.5 18 4 3"/>
-                  <polyline points="8.5 8 15.5 8 15 11.5 9 11.5 9.5 15 12 16 14.5 15"/>
-                </svg>
+              <div class="skill-icon" style="color:{{ sk.color }};">
+                {% if sk.icon == 'html' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="4 3 20 3 18.5 18 12 21 5.5 18 4 3"/><polyline points="8.5 8 15.5 8 15 11.5 9 11.5 9.5 15 12 16 14.5 15"/></svg>
+                {% elif sk.icon == 'css' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 5h5l-4 4 1.5 5.5L12 13.5 6.5 16.5 8 11 4 7h5l3-5z"/><path d="M5 20h14"/></svg>
+                {% elif sk.icon == 'js' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M10 9v6a2 2 0 0 1-2 2"/><path d="M17 10.5c-.5-1-2.5-1.2-3 .2-.5 1.5 3.3 1.5 3 3.6-.3 1.5-2.6 1.5-3.3.3"/></svg>
+                {% elif sk.icon == 'python' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 0-5 1.3-5 3.5V9h10V6.5C17 4.3 15 3 12 3z"/><path d="M7 9H5.5C3.6 9 2 10.6 2 12.5S3.6 16 5.5 16H7"/><path d="M12 21c3 0 5-1.3 5-3.5V15H7v2.5C7 19.7 9 21 12 21z"/><path d="M17 15h1.5c1.9 0 3.5-1.6 3.5-3.5S20.4 8 18.5 8H17"/><circle cx="9.8" cy="6" r="0.8" fill="currentColor"/><circle cx="14.2" cy="18" r="0.8" fill="currentColor"/></svg>
+                {% elif sk.icon == 'java' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+                {% elif sk.icon == 'sql' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+                {% elif sk.icon == 'php' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="6"/><path d="M8 14v-4h1.6a1.2 1.2 0 1 1 0 2.4H8"/><path d="M12.5 14v-4m0 2h2m0-2v4"/></svg>
+                {% elif sk.icon == 'comm' %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                {% else %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                {% endif %}
               </div>
-              <span class="skill-badge">Frontend</span>
+              <span class="skill-badge{% if sk.accent == 'purple' %} purple{% endif %}">{{ sk.badge }}</span>
             </div>
-            <h3 class="skill-name">HTML</h3>
-            <p class="skill-desc">Semantic HTML5 architecture, accessible forms, SEO metadata, structured data, and clean document outlines.</p>
+            <h3 class="skill-name">{{ sk.name }}</h3>
+            <p class="skill-desc">{{ sk.description }}</p>
             <div class="skill-meter">
-              <div class="skill-meter-meta"><span>Proficiency</span><span>92%</span></div>
-              <div class="meter-track"><div class="meter-fill" data-level="92"></div></div>
+              <div class="skill-meter-meta"><span>Proficiency</span><span>{{ sk.level }}%</span></div>
+              <div class="meter-track"><div class="meter-fill" data-level="{{ sk.level }}"></div></div>
             </div>
           </article>
-
-          <!-- CSS -->
-          <article class="glass-card skill-card reveal reveal-delay-1" data-skill-category="frontend">
-            <div class="skill-top">
-              <div class="skill-icon" style="color:#38bdf8;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 2l3 5h5l-4 4 1.5 5.5L12 13.5 6.5 16.5 8 11 4 7h5l3-5z"/>
-                  <path d="M5 20h14"/>
-                </svg>
-              </div>
-              <span class="skill-badge">Frontend</span>
-            </div>
-            <h3 class="skill-name">CSS</h3>
-            <p class="skill-desc">Modern CSS3, Flexbox, Grid, responsive media queries, glassmorphism UI, custom properties, and smooth transitions.</p>
-            <div class="skill-meter">
-              <div class="skill-meter-meta"><span>Proficiency</span><span>88%</span></div>
-              <div class="meter-track"><div class="meter-fill" data-level="88"></div></div>
-            </div>
-          </article>
-
-          <!-- JavaScript -->
-          <article class="glass-card skill-card reveal reveal-delay-2" data-skill-category="frontend">
-            <div class="skill-top">
-              <div class="skill-icon" style="color:#facc15;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="3"/>
-                  <path d="M10 9v6a2 2 0 0 1-2 2"/>
-                  <path d="M17 10.5c-.5-1-2.5-1.2-3 .2-.5 1.5 3.3 1.5 3 3.6-.3 1.5-2.6 1.5-3.3.3"/>
-                </svg>
-              </div>
-              <span class="skill-badge">Frontend</span>
-            </div>
-            <h3 class="skill-name">JavaScript</h3>
-            <p class="skill-desc">Interactive ES6+ features, DOM manipulation, client-side validation, async Fetch API calls, and UI state management.</p>
-            <div class="skill-meter">
-              <div class="skill-meter-meta"><span>Proficiency</span><span>84%</span></div>
-              <div class="meter-track"><div class="meter-fill" data-level="84"></div></div>
-            </div>
-          </article>
-
-          <!-- Python -->
-          <article class="glass-card skill-card reveal reveal-delay-3" data-skill-category="backend">
-            <div class="skill-top">
-              <div class="skill-icon" style="color:#60a5fa;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 3c-3 0-5 1.3-5 3.5V9h10V6.5C17 4.3 15 3 12 3z"/>
-                  <path d="M7 9H5.5C3.6 9 2 10.6 2 12.5S3.6 16 5.5 16H7"/>
-                  <path d="M12 21c3 0 5-1.3 5-3.5V15H7v2.5C7 19.7 9 21 12 21z"/>
-                  <path d="M17 15h1.5c1.9 0 3.5-1.6 3.5-3.5S20.4 8 18.5 8H17"/>
-                  <circle cx="9.8" cy="6" r="0.8" fill="currentColor"/>
-                  <circle cx="14.2" cy="18" r="0.8" fill="currentColor"/>
-                </svg>
-              </div>
-              <span class="skill-badge purple">Backend &amp; AI</span>
-            </div>
-            <h3 class="skill-name">Python</h3>
-            <p class="skill-desc">Flask web APIs, backend automation, clean scripting, data handling, and foundational AI coursework applications.</p>
-            <div class="skill-meter">
-              <div class="skill-meter-meta"><span>Proficiency</span><span>86%</span></div>
-              <div class="meter-track"><div class="meter-fill" data-level="86"></div></div>
-            </div>
-          </article>
-
-          <!-- Java -->
-          <article class="glass-card skill-card reveal" data-skill-category="backend core">
-            <div class="skill-top">
-              <div class="skill-icon" style="color:#f87171;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
-                  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>
-                  <line x1="6" y1="2" x2="6" y2="4"/>
-                  <line x1="10" y1="2" x2="10" y2="4"/>
-                  <line x1="14" y1="2" x2="14" y2="4"/>
-                </svg>
-              </div>
-              <span class="skill-badge purple">Core Lang</span>
-            </div>
-            <h3 class="skill-name">Java</h3>
-            <p class="skill-desc">Object-Oriented Programming (OOP), classes, inheritance, exception handling, and structured problem solving.</p>
-            <div class="skill-meter">
-              <div class="skill-meter-meta"><span>Proficiency</span><span>80%</span></div>
-              <div class="meter-track"><div class="meter-fill" data-level="80"></div></div>
-            </div>
-          </article>
-
-          <!-- SQL -->
-          <article class="glass-card skill-card reveal reveal-delay-1" data-skill-category="backend">
-            <div class="skill-top">
-              <div class="skill-icon" style="color:#a78bfa;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <ellipse cx="12" cy="5" rx="8" ry="3"/>
-                  <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
-                  <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>
-                </svg>
-              </div>
-              <span class="skill-badge purple">Database</span>
-            </div>
-            <h3 class="skill-name">SQL</h3>
-            <p class="skill-desc">Relational database design, normalization, complex queries, joins, indexing basics, and SQLite/MySQL integration.</p>
-            <div class="skill-meter">
-              <div class="skill-meter-meta"><span>Proficiency</span><span>85%</span></div>
-              <div class="meter-track"><div class="meter-fill" data-level="85"></div></div>
-            </div>
-          </article>
-
-          <!-- PHP -->
-          <article class="glass-card skill-card reveal reveal-delay-2" data-skill-category="backend">
-            <div class="skill-top">
-              <div class="skill-icon" style="color:#818cf8;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <ellipse cx="12" cy="12" rx="10" ry="6"/>
-                  <path d="M8 14v-4h1.6a1.2 1.2 0 1 1 0 2.4H8"/>
-                  <path d="M12.5 14v-4m0 2h2m0-2v4"/>
-                </svg>
-              </div>
-              <span class="skill-badge purple">Backend</span>
-            </div>
-            <h3 class="skill-name">PHP</h3>
-            <p class="skill-desc">Server-side web workflows, session management, secure form processing, and MySQL-backed CRUD web portals.</p>
-            <div class="skill-meter">
-              <div class="skill-meter-meta"><span>Proficiency</span><span>78%</span></div>
-              <div class="meter-track"><div class="meter-fill" data-level="78"></div></div>
-            </div>
-          </article>
-
-          <!-- Communication -->
-          <article class="glass-card skill-card reveal reveal-delay-3" data-skill-category="core">
-            <div class="skill-top">
-              <div class="skill-icon" style="color:#34d399;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                  <circle cx="9" cy="7" r="4"/>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-              </div>
-              <span class="skill-badge">Soft Skill</span>
-            </div>
-            <h3 class="skill-name">Communication</h3>
-            <p class="skill-desc">Clear technical documentation, active listening, structured presentations, and smooth collaboration across teams.</p>
-            <div class="skill-meter">
-              <div class="skill-meter-meta"><span>Proficiency</span><span>90%</span></div>
-              <div class="meter-track"><div class="meter-fill" data-level="90"></div></div>
-            </div>
-          </article>
+          {% endfor %}
         </div>
       </div>
     </section>
@@ -587,8 +477,8 @@
         </div>
 
         <div class="projects-grid">
-          <!-- Project 1: Smart Agriculture Management System -->
-          <article class="glass-card project-card reveal" data-project-category="fullstack smart">
+          {% for proj in profile.projects %}
+          <article class="glass-card project-card reveal{% if loop.index0 % 2 == 1 %} reveal-delay-1{% endif %}" data-project-category="{{ proj.filter_tags }}">
             <div class="project-preview">
               <div class="browser-frame">
                 <div class="browser-bar">
@@ -597,23 +487,15 @@
                     <i style="background:#fbbf24"></i>
                     <i style="background:#34d399"></i>
                   </div>
-                  <div class="browser-url">smart-agriculture.app / dashboard</div>
+                  <div class="browser-url">{{ proj.url_label }}</div>
                 </div>
-                <!-- Hand-crafted Dashboard UI Mockup -->
-                <svg class="project-mockup-svg" viewBox="0 0 600 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dashboard UI preview of the Smart Agriculture Management System">
+                {% if proj.mockup == 'agriculture' %}
+                <svg class="project-mockup-svg" viewBox="0 0 600 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Preview of {{ proj.title }}">
                   <defs>
-                    <linearGradient id="agriChart" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>
-                      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-                    </linearGradient>
-                    <linearGradient id="agriLine" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stop-color="#34d399"/>
-                      <stop offset="55%" stop-color="#38bdf8"/>
-                      <stop offset="100%" stop-color="#a855f7"/>
-                    </linearGradient>
+                    <linearGradient id="agriChart{{ loop.index }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></linearGradient>
+                    <linearGradient id="agriLine{{ loop.index }}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient>
                   </defs>
                   <rect width="600" height="290" fill="#050b1b"/>
-                  <!-- Sidebar -->
                   <rect width="126" height="290" fill="#08122b"/>
                   <rect x="16" y="18" width="92" height="12" rx="6" fill="#38bdf8" fill-opacity="0.85"/>
                   <rect x="16" y="54" width="94" height="24" rx="7" fill="#172554" stroke="#38bdf8" stroke-opacity="0.4"/>
@@ -621,220 +503,126 @@
                   <rect x="24" y="96" width="66" height="6" rx="3" fill="#475569"/>
                   <rect x="24" y="122" width="76" height="6" rx="3" fill="#475569"/>
                   <rect x="24" y="148" width="58" height="6" rx="3" fill="#475569"/>
-                  <rect x="24" y="174" width="70" height="6" rx="3" fill="#475569"/>
-                  <!-- Header -->
                   <text x="148" y="34" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Field Telemetry &amp; Crop Health</text>
                   <rect x="470" y="18" width="108" height="24" rx="12" fill="#064e3b" stroke="#34d399" stroke-opacity="0.5"/>
                   <circle cx="484" cy="30" r="3.5" fill="#34d399"/>
                   <text x="494" y="33.5" fill="#a7f3d0" font-family="system-ui, sans-serif" font-size="9" font-weight="600">Irrigation Optimal</text>
-                  <!-- KPI Row -->
                   <rect x="148" y="54" width="134" height="64" rx="10" fill="#0c1733" stroke="#1e293b"/>
                   <text x="162" y="75" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">SOIL MOISTURE</text>
                   <text x="162" y="102" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="22" font-weight="700">68%</text>
-                  <text x="220" y="100" fill="#34d399" font-family="system-ui, sans-serif" font-size="9">Optimal</text>
-
                   <rect x="296" y="54" width="134" height="64" rx="10" fill="#0c1733" stroke="#1e293b"/>
                   <text x="310" y="75" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">TEMPERATURE</text>
                   <text x="310" y="102" fill="#c084fc" font-family="system-ui, sans-serif" font-size="22" font-weight="700">27°C</text>
-                  <text x="372" y="100" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="9">RH 62%</text>
-
                   <rect x="444" y="54" width="134" height="64" rx="10" fill="#0c1733" stroke="#1e293b"/>
                   <text x="458" y="75" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">ACTIVE PLOTS</text>
                   <text x="458" y="102" fill="#34d399" font-family="system-ui, sans-serif" font-size="22" font-weight="700">12</text>
-                  <text x="498" y="100" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">3 Crops</text>
-
-                  <!-- Chart Card -->
                   <rect x="148" y="134" width="290" height="136" rx="12" fill="#0c1733" stroke="#1e293b"/>
                   <text x="164" y="156" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600">Moisture &amp; Yield Trend (7 Days)</text>
-                  <line x1="164" y1="184" x2="420" y2="184" stroke="#1e293b" stroke-dasharray="3 3"/>
-                  <line x1="164" y1="214" x2="420" y2="214" stroke="#1e293b" stroke-dasharray="3 3"/>
-                  <line x1="164" y1="244" x2="420" y2="244" stroke="#1e293b" stroke-dasharray="3 3"/>
-                  <path d="M164 234 L204 218 L244 226 L284 192 L324 198 L364 176 L418 168 L418 250 L164 250 Z" fill="url(#agriChart)"/>
-                  <path d="M164 234 L204 218 L244 226 L284 192 L324 198 L364 176 L418 168" stroke="url(#agriLine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="284" cy="192" r="3.5" fill="#38bdf8"/>
-                  <circle cx="364" cy="176" r="3.5" fill="#818cf8"/>
-                  <circle cx="418" cy="168" r="4" fill="#a855f7"/>
-
-                  <!-- Crop Schedule Card -->
+                  <path d="M164 234 L204 218 L244 226 L284 192 L324 198 L364 176 L418 168 L418 250 L164 250 Z" fill="url(#agriChart{{ loop.index }})"/>
+                  <path d="M164 234 L204 218 L244 226 L284 192 L324 198 L364 176 L418 168" stroke="url(#agriLine{{ loop.index }})" stroke-width="2.6" stroke-linecap="round"/>
                   <rect x="452" y="134" width="126" height="136" rx="12" fill="#0c1733" stroke="#1e293b"/>
                   <text x="466" y="156" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600">Crop Status</text>
                   <text x="466" y="182" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="9">Paddy · Plot A</text>
-                  <rect x="466" y="189" width="98" height="6" rx="3" fill="#1e293b"/>
-                  <rect x="466" y="189" width="82" height="6" rx="3" fill="#34d399"/>
-
+                  <rect x="466" y="189" width="98" height="6" rx="3" fill="#1e293b"/><rect x="466" y="189" width="82" height="6" rx="3" fill="#34d399"/>
                   <text x="466" y="216" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="9">Cotton · Plot B</text>
-                  <rect x="466" y="223" width="98" height="6" rx="3" fill="#1e293b"/>
-                  <rect x="466" y="223" width="64" height="6" rx="3" fill="#38bdf8"/>
-
+                  <rect x="466" y="223" width="98" height="6" rx="3" fill="#1e293b"/><rect x="466" y="223" width="64" height="6" rx="3" fill="#38bdf8"/>
                   <text x="466" y="249" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="9">Maize · Plot C</text>
-                  <rect x="466" y="256" width="98" height="6" rx="3" fill="#1e293b"/>
-                  <rect x="466" y="256" width="76" height="6" rx="3" fill="#a855f7"/>
+                  <rect x="466" y="256" width="98" height="6" rx="3" fill="#1e293b"/><rect x="466" y="256" width="76" height="6" rx="3" fill="#a855f7"/>
                 </svg>
-              </div>
-            </div>
-
-            <div class="project-body">
-              <div class="project-meta-row">
-                <span class="project-category">Full Stack · Smart System</span>
-                <span class="project-year">2026–2027</span>
-              </div>
-              <h3 class="project-title">Smart Agriculture Management System</h3>
-              <p class="project-desc">
-                A data-driven farming platform engineered to track crop health, monitor soil moisture and weather conditions, schedule irrigation cycles, and centralize seasonal field logs in one clean dashboard.
-              </p>
-              <ul class="project-highlights">
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  Real-time moisture, temperature &amp; humidity monitoring UI
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  Weather-aware irrigation and fertilizer scheduling module
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  Structured SQL database for crop history &amp; yield tracking
-                </li>
-              </ul>
-              <div class="tech-tags">
-                <span class="tech-tag">Python</span>
-                <span class="tech-tag">HTML5</span>
-                <span class="tech-tag">CSS3</span>
-                <span class="tech-tag">JavaScript</span>
-                <span class="tech-tag">SQL</span>
-              </div>
-              <div class="project-actions">
-                <button type="button" class="btn btn-primary btn-sm" data-open-project="agriculture">
-                  View Case Study
-                </button>
-                <a href="https://github.com/harigollapalli729-dot/agrismart" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-sm">
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.02 11.02 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.06.79 2.14v3.17c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/>
-                  </svg>
-                  View Source
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Project 2: Hostel Management Website -->
-          <article class="glass-card project-card reveal reveal-delay-1" data-project-category="fullstack platform">
-            <div class="project-preview">
-              <div class="browser-frame">
-                <div class="browser-bar">
-                  <div class="browser-dots" aria-hidden="true">
-                    <i style="background:#fb7185"></i>
-                    <i style="background:#fbbf24"></i>
-                    <i style="background:#34d399"></i>
-                  </div>
-                  <div class="browser-url">hostel-manager.app / admin-console</div>
-                </div>
-                <!-- Hand-crafted Dashboard UI Mockup -->
-                <svg class="project-mockup-svg" viewBox="0 0 600 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dashboard UI preview of the Hostel Management Website">
+                {% elif proj.mockup == 'hostel' %}
+                <svg class="project-mockup-svg" viewBox="0 0 600 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Preview of {{ proj.title }}">
                   <rect width="600" height="290" fill="#050b1b"/>
-                  <!-- Sidebar -->
                   <rect width="126" height="290" fill="#0b1026"/>
                   <rect x="16" y="18" width="92" height="12" rx="6" fill="#a855f7" fill-opacity="0.88"/>
                   <rect x="16" y="54" width="94" height="24" rx="7" fill="#2e1065" stroke="#a855f7" stroke-opacity="0.45"/>
                   <rect x="28" y="63" width="60" height="6" rx="3" fill="#f3e8ff"/>
-                  <rect x="24" y="96" width="72" height="6" rx="3" fill="#475569"/>
-                  <rect x="24" y="122" width="64" height="6" rx="3" fill="#475569"/>
-                  <rect x="24" y="148" width="74" height="6" rx="3" fill="#475569"/>
-                  <rect x="24" y="174" width="54" height="6" rx="3" fill="#475569"/>
-                  <!-- Header -->
                   <text x="148" y="34" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Hostel Operations Console</text>
                   <rect x="466" y="18" width="112" height="24" rx="12" fill="#172554" stroke="#38bdf8" stroke-opacity="0.45"/>
                   <text x="484" y="33.5" fill="#7dd3fc" font-family="system-ui, sans-serif" font-size="9" font-weight="600">Block A &amp; B Active</text>
-
-                  <!-- Occupancy Ring Card -->
                   <rect x="148" y="54" width="144" height="114" rx="12" fill="#0c1733" stroke="#1e293b"/>
                   <text x="162" y="75" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">OCCUPANCY RATE</text>
                   <circle cx="220" cy="122" r="30" stroke="#1e293b" stroke-width="8"/>
                   <circle cx="220" cy="122" r="30" stroke="#38bdf8" stroke-width="8" stroke-dasharray="160 189" stroke-linecap="round" transform="rotate(-90 220 122)"/>
                   <text x="220" y="126" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">85%</text>
-
-                  <!-- Stats Grid -->
                   <rect x="306" y="54" width="130" height="52" rx="10" fill="#0c1733" stroke="#1e293b"/>
                   <text x="320" y="73" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="8.5">ALLOCATED ROOMS</text>
                   <text x="320" y="96" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="18" font-weight="700">102 / 120</text>
-
                   <rect x="448" y="54" width="130" height="52" rx="10" fill="#0c1733" stroke="#1e293b"/>
                   <text x="462" y="73" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="8.5">FEES COLLECTED</text>
                   <text x="462" y="96" fill="#34d399" font-family="system-ui, sans-serif" font-size="18" font-weight="700">94%</text>
-
                   <rect x="306" y="116" width="130" height="52" rx="10" fill="#0c1733" stroke="#1e293b"/>
                   <text x="320" y="135" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="8.5">STUDENTS</text>
                   <text x="320" y="158" fill="#c084fc" font-family="system-ui, sans-serif" font-size="18" font-weight="700">308</text>
-
                   <rect x="448" y="116" width="130" height="52" rx="10" fill="#0c1733" stroke="#1e293b"/>
                   <text x="462" y="135" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="8.5">OPEN TICKETS</text>
                   <text x="462" y="158" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="18" font-weight="700">04</text>
-
-                  <!-- Table Card -->
                   <rect x="148" y="180" width="430" height="92" rx="12" fill="#0c1733" stroke="#1e293b"/>
                   <text x="164" y="200" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="10" font-weight="600">Recent Room Allocations &amp; Fee Status</text>
-                  <!-- Row 1 -->
-                  <line x1="164" y1="210" x2="562" y2="210" stroke="#1e293b"/>
-                  <text x="164" y="226" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="9">Room A-204</text>
-                  <text x="260" y="226" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">CSE (AI) · 3 Beds</text>
+                  <text x="164" y="226" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="9">Room A-204 · CSE (AI)</text>
                   <rect x="498" y="216" width="60" height="16" rx="8" fill="#064e3b"/>
                   <text x="528" y="227" text-anchor="middle" fill="#a7f3d0" font-family="system-ui, sans-serif" font-size="8" font-weight="600">Paid</text>
-                  <!-- Row 2 -->
-                  <line x1="164" y1="238" x2="562" y2="238" stroke="#1e293b" stroke-opacity="0.7"/>
-                  <text x="164" y="255" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="9">Room B-112</text>
-                  <text x="260" y="255" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">ECE · 2 Beds</text>
+                  <text x="164" y="255" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="9">Room B-112 · ECE</text>
                   <rect x="498" y="245" width="60" height="16" rx="8" fill="#172554"/>
                   <text x="528" y="256" text-anchor="middle" fill="#7dd3fc" font-family="system-ui, sans-serif" font-size="8" font-weight="600">Assigned</text>
                 </svg>
+                {% else %}
+                <svg class="project-mockup-svg" viewBox="0 0 600 290" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Preview of {{ proj.title }}">
+                  <defs>
+                    <linearGradient id="genGrad{{ loop.index }}" x1="0" y1="0" x2="600" y2="290" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#0b1533"/>
+                      <stop offset="100%" stop-color="#1e1b4b"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="600" height="290" fill="url(#genGrad{{ loop.index }})"/>
+                  <rect x="44" y="48" width="512" height="194" rx="16" fill="#070f24" stroke="#38bdf8" stroke-opacity="0.35"/>
+                  <rect x="74" y="84" width="120" height="14" rx="7" fill="#38bdf8" fill-opacity="0.85"/>
+                  <text x="74" y="142" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="22" font-weight="700">{{ proj.title[:30] }}</text>
+                  <rect x="74" y="166" width="320" height="10" rx="5" fill="#334155"/>
+                  <rect x="74" y="188" width="240" height="10" rx="5" fill="#4f46e5" fill-opacity="0.7"/>
+                </svg>
+                {% endif %}
               </div>
             </div>
 
             <div class="project-body">
               <div class="project-meta-row">
-                <span class="project-category purple">Full Stack · Web Platform</span>
-                <span class="project-year">2026–2027</span>
+                <span class="project-category{% if proj.accent == 'purple' %} purple{% endif %}">{{ proj.category }}</span>
+                <span class="project-year">{{ proj.year }}</span>
               </div>
-              <h3 class="project-title">Hostel Management Website</h3>
-              <p class="project-desc">
-                A centralized web application that simplifies day-to-day hostel operations—replacing manual registers with digital room allocation, resident records, fee tracking, and maintenance request management.
-              </p>
+              <h3 class="project-title">{{ proj.title }}</h3>
+              <p class="project-desc">{{ proj.description }}</p>
+              {% if proj.highlights %}
               <ul class="project-highlights">
+                {% for h in proj.highlights %}
                 <li>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  Student registration &amp; live room/bed occupancy allocation
+                  {{ h }}
                 </li>
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  Fee payment ledger &amp; digital maintenance complaint tickets
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  PHP + SQL backend workflows with responsive warden dashboard
-                </li>
+                {% endfor %}
               </ul>
+              {% endif %}
               <div class="tech-tags">
-                <span class="tech-tag">HTML5</span>
-                <span class="tech-tag">CSS3</span>
-                <span class="tech-tag">JavaScript</span>
-                <span class="tech-tag">PHP</span>
-                <span class="tech-tag">SQL</span>
+                {% for t in proj.tech %}<span class="tech-tag">{{ t }}</span>{% endfor %}
               </div>
               <div class="project-actions">
-                <button type="button" class="btn btn-primary btn-sm" data-open-project="hostel">
+                <button type="button" class="btn btn-primary btn-sm" data-open-project="{{ proj.id }}">
                   View Case Study
                 </button>
-                <a href="https://github.com/harigollapalli729-dot" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-sm">
+                {% if proj.github_url %}
+                <a href="{{ proj.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-sm">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.02 11.02 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.06.79 2.14v3.17c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/>
                   </svg>
-                  GitHub Profile
+                  {{ proj.github_label }}
                 </a>
+                {% endif %}
               </div>
             </div>
           </article>
+          {% endfor %}
         </div>
 
-        <!-- More Projects on GitHub Banner -->
+        {% if profile.github_url %}
         <div class="glass-card github-banner reveal">
           <div class="github-banner-text">
             <div class="github-banner-icon" aria-hidden="true">
@@ -844,18 +632,17 @@
             </div>
             <div>
               <h3>More builds &amp; source code on GitHub</h3>
-              <p>Follow <strong>@harigollapalli729-dot</strong> for new repositories, experiments, and project updates.</p>
+              <p>Follow <strong>@{{ profile.github_handle }}</strong> for new repositories, experiments, and project updates.</p>
             </div>
           </div>
-          <a href="https://github.com/harigollapalli729-dot" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
+          <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
             Visit GitHub
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-              <polyline points="15 3 21 3 21 9"/>
-              <line x1="10" y1="14" x2="21" y2="3"/>
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
             </svg>
           </a>
         </div>
+        {% endif %}
       </div>
     </section>
 
@@ -876,39 +663,24 @@
               <span class="timeline-node" aria-hidden="true"></span>
               <article class="glass-card edu-card">
                 <div class="edu-top">
-                  <span class="edu-period">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2"/>
-                      <line x1="16" y1="2" x2="16" y2="6"/>
-                      <line x1="8" y1="2" x2="8" y2="6"/>
-                      <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                    Academic Year: 2026–2027
-                  </span>
-                  <span class="edu-status">Active Scholar</span>
+                  <span class="edu-period">Academic Year: {{ profile.education.academic_year }}</span>
+                  <span class="edu-status">{{ profile.education.status }}</span>
                 </div>
-                <h3 class="edu-degree">Diploma in CSE (Artificial Intelligence)</h3>
+                <h3 class="edu-degree">{{ profile.education.degree }}</h3>
                 <div class="edu-college">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
                   </svg>
-                  GIET Polytechnic College
+                  {{ profile.education.college }}
                 </div>
-                <p class="edu-desc">
-                  Focused on full-stack web engineering, database management systems, object-oriented programming, Python scripting, and core Artificial Intelligence concepts—translated into working academic and personal software projects.
-                </p>
+                <p class="edu-desc">{{ profile.education.description }}</p>
 
+                {% if profile.education.coursework %}
                 <div class="coursework-label">Relevant Coursework &amp; Labs</div>
                 <div class="coursework-list">
-                  <span class="course-chip">Web Technologies (HTML, CSS, JS)</span>
-                  <span class="course-chip">Python &amp; AI Foundations</span>
-                  <span class="course-chip">Database Management (SQL)</span>
-                  <span class="course-chip">Object-Oriented Java</span>
-                  <span class="course-chip">PHP Server Scripting</span>
-                  <span class="course-chip">Software Engineering</span>
-                  <span class="course-chip">Technical Communication</span>
+                  {% for c in profile.education.coursework %}<span class="course-chip">{{ c }}</span>{% endfor %}
                 </div>
+                {% endif %}
               </article>
             </div>
           </div>
@@ -917,27 +689,14 @@
             <div>
               <h3>Current Focus Areas</h3>
               <ul class="focus-list">
-                <li>
-                  <span class="focus-dot" aria-hidden="true"></span>
-                  <span>Building full-stack web apps with responsive frontends and clean Python/PHP backends.</span>
-                </li>
-                <li>
-                  <span class="focus-dot" aria-hidden="true"></span>
-                  <span>Strengthening SQL schema design, query optimization, and REST API best practices.</span>
-                </li>
-                <li>
-                  <span class="focus-dot" aria-hidden="true"></span>
-                  <span>Applying foundational AI concepts to practical student and smart-system projects.</span>
-                </li>
-                <li>
-                  <span class="focus-dot" aria-hidden="true"></span>
-                  <span>Shipping clean code with Git, GitHub workflows, and cloud hosting on Render.</span>
-                </li>
+                {% for f in profile.education.focus_areas %}
+                <li><span class="focus-dot" aria-hidden="true"></span><span>{{ f }}</span></li>
+                {% endfor %}
               </ul>
             </div>
-            <div class="edu-note">
-              <strong>Continuous Learning:</strong> Actively turning classroom concepts into deployable portfolio projects ready for real-world feedback and internships.
-            </div>
+            {% if profile.education.note %}
+            <div class="edu-note"><strong>Continuous Learning:</strong> {{ profile.education.note }}</div>
+            {% endif %}
           </aside>
         </div>
       </div>
@@ -949,58 +708,53 @@
         <div class="glass-card resume-card reveal">
           <div class="resume-content">
             <span class="section-eyebrow">Curriculum Vitae</span>
-            <h2>Download My <span class="gradient-text">Resume PDF</span></h2>
-            <p>
-              Get a concise, ATS-friendly PDF overview of my education at GIET Polytechnic College, core technical skills, featured full-stack projects, and contact details—formatted cleanly for recruiters and hiring teams.
-            </p>
+            <h2>{{ profile.resume.heading }}</h2>
+            <p>{{ profile.resume.summary }}</p>
             <div class="resume-actions">
               <a href="/api/resume" class="btn btn-primary" data-resume-download>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
+                  <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                 </svg>
                 Download Resume PDF
               </a>
               <a href="/api/resume?preview=1" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                 </svg>
                 Preview PDF
               </a>
             </div>
             <div class="resume-meta">
               <span>Format: Vector PDF (ATS-Friendly)</span>
-              <span>Updated: 2026–2027</span>
+              <span>Updated: {{ profile.resume.updated_label }}</span>
               <span>Clickable Links Included</span>
             </div>
           </div>
 
           <div class="resume-preview-sheet" aria-hidden="true">
             <div class="sheet-header">
-              <div class="sheet-name">Hari Chakradhar Gollapalli</div>
-              <div class="sheet-role">Full Stack &amp; Frontend Developer · CSE (AI)</div>
+              <div class="sheet-name">{{ profile.full_name }}</div>
+              <div class="sheet-role">{{ profile.roles[0] if profile.roles else 'Full Stack Developer' }} · CSE (AI)</div>
             </div>
             <div class="sheet-section">
               <div class="sheet-label">Education</div>
-              <div class="sheet-line"><strong>Diploma in CSE (AI)</strong> · 2026–2027</div>
-              <div class="sheet-line">GIET Polytechnic College</div>
+              <div class="sheet-line"><strong>{{ profile.education.degree }}</strong></div>
+              <div class="sheet-line">{{ profile.education.college }} · {{ profile.education.academic_year }}</div>
             </div>
             <div class="sheet-section">
               <div class="sheet-label">Core Skills</div>
               <div class="sheet-pills">
-                <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Python</span><span>Java</span><span>SQL</span><span>PHP</span>
+                {% for sk in profile.skills[:7] %}<span>{{ sk.name }}</span>{% endfor %}
               </div>
             </div>
             <div class="sheet-section">
               <div class="sheet-label">Projects</div>
-              <div class="sheet-line">• Smart Agriculture Management System</div>
-              <div class="sheet-line">• Hostel Management Website</div>
+              {% for p in profile.projects[:2] %}<div class="sheet-line">• {{ p.title }}</div>{% endfor %}
             </div>
             <div class="sheet-section">
               <div class="sheet-label">Contact</div>
-              <div class="sheet-line">harigollapalli729@gmail.com</div>
+              <div class="sheet-line">{{ profile.email }}</div>
             </div>
           </div>
         </div>
@@ -1020,29 +774,26 @@
 
         <div class="contact-grid">
           <div class="contact-info-stack">
-            <!-- Email -->
             <div class="glass-card contact-card reveal">
               <div class="contact-card-main">
                 <div class="contact-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                    <polyline points="22,6 12,13 2,6"/>
+                    <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/>
                   </svg>
                 </div>
                 <div style="min-width:0;">
                   <span class="contact-label">Email</span>
-                  <a href="mailto:harigollapalli729@gmail.com" class="contact-value">harigollapalli729@gmail.com</a>
+                  <a href="mailto:{{ profile.email }}" class="contact-value">{{ profile.email }}</a>
                 </div>
               </div>
               <button type="button" class="icon-btn" id="copy-email-btn" aria-label="Copy email address" title="Copy email address">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2"/>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                 </svg>
               </button>
             </div>
 
-            <!-- GitHub -->
+            {% if profile.github_url %}
             <div class="glass-card contact-card reveal reveal-delay-1">
               <div class="contact-card-main">
                 <div class="contact-icon purple">
@@ -1052,19 +803,17 @@
                 </div>
                 <div style="min-width:0;">
                   <span class="contact-label">GitHub</span>
-                  <a href="https://github.com/harigollapalli729-dot" target="_blank" rel="noopener noreferrer" class="contact-value">github.com/harigollapalli729-dot</a>
+                  <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" class="contact-value">github.com/{{ profile.github_handle }}</a>
                 </div>
               </div>
-              <a href="https://github.com/harigollapalli729-dot" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="Open GitHub profile">
+              <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="Open GitHub profile">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                  <polyline points="15 3 21 3 21 9"/>
-                  <line x1="10" y1="14" x2="21" y2="3"/>
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
                 </svg>
               </a>
             </div>
+            {% endif %}
 
-            <!-- LinkedIn Placeholder -->
             <div class="glass-card contact-card reveal reveal-delay-2">
               <div class="contact-card-main">
                 <div class="contact-icon">
@@ -1074,28 +823,31 @@
                 </div>
                 <div style="min-width:0;">
                   <span class="contact-label">LinkedIn</span>
+                  {% if profile.linkedin_url %}
+                  <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="contact-value">{{ profile.linkedin_url }}</a>
+                  {% else %}
                   <span class="contact-value" style="color:var(--text-secondary);">Profile link coming soon</span>
+                  {% endif %}
                 </div>
               </div>
+              {% if profile.linkedin_url %}
+              <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="Open LinkedIn profile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+              {% else %}
               <button type="button" class="icon-btn" data-linkedin-placeholder aria-label="LinkedIn coming soon info">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"/>
-                  <line x1="12" y1="16" x2="12" y2="12"/>
-                  <line x1="12" y1="8" x2="12.01" y2="8"/>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               </button>
+              {% endif %}
             </div>
 
-            <!-- Availability -->
             <div class="glass-card availability-card reveal reveal-delay-3">
-              <h3><span class="pulse-dot" aria-hidden="true"></span> Ready to Collaborate</h3>
-              <p>
-                Open to software development internships, frontend builds, academic collaborations, and entry-level full-stack opportunities. Messages sent via the form are validated and stored securely by the Python backend.
-              </p>
+              <h3><span class="pulse-dot" aria-hidden="true"></span> {{ profile.contact.availability_heading }}</h3>
+              <p>{{ profile.contact.availability_text }}</p>
             </div>
           </div>
 
-          <!-- Functional Contact Form -->
+          <!-- Contact Form -->
           <div class="glass-card contact-form-card reveal reveal-delay-1">
             <h3 class="form-title">Send a Message</h3>
             <p class="form-subtitle">Powered by Python Flask &amp; SQLite with optional SMTP alerts.</p>
@@ -1135,8 +887,7 @@
                 <span class="btn-spinner" aria-hidden="true"></span>
                 <span>Send Message</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="22" y1="2" x2="11" y2="13"/>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
                 </svg>
               </button>
 
@@ -1153,10 +904,10 @@
     <div class="container footer-inner">
       <div>
         <a href="#home" class="brand-logo">
-          <span class="brand-mark">HC<span>.</span></span>
-          <span class="brand-name">Hari Chakradhar Gollapalli</span>
+          <span class="brand-mark">{{ profile.brand_mark }}<span>.</span></span>
+          <span class="brand-name">{{ profile.full_name }}</span>
         </a>
-        <p class="footer-copy">© 2026–2027 Hari Chakradhar Gollapalli · Built with HTML5, CSS3, JavaScript &amp; Python.</p>
+        <p class="footer-copy">© {{ profile.education.academic_year }} {{ profile.full_name }} · Built with HTML5, CSS3, JavaScript &amp; Python.</p>
       </div>
 
       <nav class="footer-nav" aria-label="Footer navigation">
@@ -1165,24 +916,24 @@
         <a href="#projects">Projects</a>
         <a href="#education">Education</a>
         <a href="/api/resume" data-resume-download>Resume PDF</a>
+        <a href="/admin">Admin</a>
       </nav>
 
       <div class="footer-actions">
-        <a href="https://github.com/harigollapalli729-dot" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="GitHub">
+        {% if profile.github_url %}
+        <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.02 11.02 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.06.79 2.14v3.17c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/>
           </svg>
         </a>
-        <a href="mailto:harigollapalli729@gmail.com" class="icon-btn" aria-label="Email">
+        {% endif %}
+        <a href="mailto:{{ profile.email }}" class="icon-btn" aria-label="Email">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2"/>
-            <polyline points="22,6 12,13 2,6"/>
+            <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/>
           </svg>
         </a>
         <button type="button" class="icon-btn" id="back-to-top" aria-label="Back to top" title="Back to top">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="18 15 12 9 6 15"/>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
         </button>
       </div>
     </div>
@@ -1198,54 +949,41 @@
         </div>
         <button type="button" class="modal-close" id="modal-close" aria-label="Close project details">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         </button>
       </div>
-
-      <div class="modal-section">
-        <h4>Problem Statement</h4>
-        <p id="modal-problem"></p>
-      </div>
-
-      <div class="modal-section">
-        <h4>Solution &amp; Architecture</h4>
-        <p id="modal-solution"></p>
-      </div>
-
-      <div class="modal-section">
-        <h4>Key Modules</h4>
-        <ul class="modal-list" id="modal-modules"></ul>
-      </div>
-
-      <div class="modal-section">
-        <h4>Technologies Used</h4>
-        <div class="tech-tags" id="modal-stack"></div>
-      </div>
-
+      <div class="modal-section"><h4>Problem Statement</h4><p id="modal-problem"></p></div>
+      <div class="modal-section"><h4>Solution &amp; Architecture</h4><p id="modal-solution"></p></div>
+      <div class="modal-section"><h4>Key Modules</h4><ul class="modal-list" id="modal-modules"></ul></div>
+      <div class="modal-section"><h4>Technologies Used</h4><div class="tech-tags" id="modal-stack"></div></div>
       <div class="modal-footer">
-        <a href="https://github.com/harigollapalli729-dot" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="modal-github">
+        <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="modal-github">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.79-.25.79-.55v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.02 11.02 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.06.79 2.14v3.17c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/>
           </svg>
-          Explore GitHub Profile
+          View Source on GitHub
         </a>
-        <a href="#contact" class="btn btn-glass btn-sm" onclick="document.getElementById('modal-close').click()">
-          Discuss This Project
-        </a>
+        <a href="#contact" class="btn btn-glass btn-sm" onclick="document.getElementById('modal-close').click()">Discuss This Project</a>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="20 6 9 17 4 12"/>
-    </svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="toast-text">Action completed</span>
   </div>
 
+  <!-- Safe dynamic config emitted from Python backend -->
+  <script>
+    window.PORTFOLIO_CONFIG = {{ {
+      "email": profile.email,
+      "githubUrl": profile.github_url,
+      "roles": profile.roles,
+      "projects": profile.projects
+    } | tojson }};
+  </script>
   <script src="/static/js/main.js" defer></script>
 </body>
 </html>

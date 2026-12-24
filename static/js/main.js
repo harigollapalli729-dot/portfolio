@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Hari Chakradhar Gollapalli — Portfolio Interactions & Animations
-   Clean vanilla ES6+ · Accessible · Performance-first
+   Hari Chakradhar Gollapalli — Portfolio Interactions & Theme Switcher
+   Clean vanilla ES6+ · Dynamic Config · Accessible · Performance-first
    ========================================================================== */
 
 (() => {
@@ -10,52 +10,69 @@
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
-  const GITHUB_URL = "https://github.com/harigollapalli729-dot";
-  const CONTACT_EMAIL = "harigollapalli729@gmail.com";
+  const CFG = window.PORTFOLIO_CONFIG || {};
+  const GITHUB_URL = CFG.githubUrl || "https://github.com/harigollapalli729-dot";
+  const CONTACT_EMAIL = CFG.email || "harigollapalli729@gmail.com";
 
   /* ------------------------------------------------------------------------
-     Project Case Study Data (for interactive modal)
+     Dark / Light Mode Toggle
      ------------------------------------------------------------------------ */
-  const PROJECT_DETAILS = {
-    agriculture: {
-      title: "Smart Agriculture Management System",
-      category: "Full Stack · Smart Systems",
-      year: "2026–2027",
-      problem:
-        "Small and mid-scale farmers often rely on manual guesswork for irrigation, soil monitoring, and seasonal crop planning, resulting in wasted water, delayed pest intervention, and inconsistent yields.",
-      solution:
-        "Designed an intuitive, web-based management dashboard combining Python backend logic, relational SQL storage, and a clean responsive frontend to track crop status, monitor simulated soil/weather metrics, and deliver actionable irrigation and fertilizer recommendations.",
-      modules: [
-        "Unified crop & plot monitoring dashboard with real-time status cards",
-        "Soil moisture, humidity, and temperature tracking with threshold alerts",
-        "Weather-aware irrigation planner and fertilizer schedule tracker",
-        "Structured SQL database storing crop history, field logs, and seasonal insights",
-        "Mobile-responsive interface crafted for quick checks in the field",
-      ],
-      stack: ["Python", "HTML5", "CSS3", "JavaScript", "SQL"],
-      githubLabel: "View Source on GitHub",
-      githubUrl: "https://github.com/harigollapalli729-dot/agrismart",
-    },
-    hostel: {
-      title: "Hostel Management Website",
-      category: "Full Stack · Web Platform",
-      year: "2026–2027",
-      problem:
-        "Managing student room allocations, fee tracking, attendance, and maintenance requests with paper registers or scattered spreadsheets causes errors, slow approvals, and poor visibility for both wardens and students.",
-      solution:
-        "Built a full-stack hostel operations platform using PHP and SQL on the server side with a sleek HTML5/CSS3/JavaScript interface, streamlining room allocation, resident records, payment status tracking, and complaint resolution from one portal.",
-      modules: [
-        "Student registration, profile management, and room/bed allocation board",
-        "Occupancy analytics showing available beds across blocks and floors",
-        "Fee payment status ledger with clear paid/pending indicators",
-        "Digital complaint & maintenance ticket workflow for faster resolution",
-        "Warden-friendly admin panel for daily attendance and mess coordination",
-      ],
-      stack: ["HTML5", "CSS3", "JavaScript", "PHP", "SQL"],
-      githubLabel: "Explore GitHub Profile",
-      githubUrl: GITHUB_URL,
-    },
-  };
+  const themeToggleBtn = document.getElementById("theme-toggle");
+  const themeColorMeta = document.getElementById("theme-color-meta");
+
+  function applyTheme(theme) {
+    const clean = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", clean);
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute(
+        "content",
+        clean === "light" ? "#f4f7fc" : "#030712"
+      );
+    }
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute(
+        "aria-label",
+        clean === "light" ? "Switch to dark mode" : "Switch to light mode"
+      );
+    }
+    try {
+      localStorage.setItem("portfolio-theme", clean);
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+
+  applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "light" ? "dark" : "light";
+      applyTheme(next);
+      showToast(
+        next === "light" ? "Light mode enabled" : "Dark mode enabled"
+      );
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Build Project Case Study Lookup from Backend Config
+     ------------------------------------------------------------------------ */
+  const PROJECT_DETAILS = {};
+  (Array.isArray(CFG.projects) ? CFG.projects : []).forEach((proj) => {
+    if (!proj || !proj.id) return;
+    PROJECT_DETAILS[proj.id] = {
+      title: proj.title || "Project",
+      category: proj.category || "Full Stack",
+      year: proj.year || "2026–2027",
+      problem: proj.problem || proj.description || "",
+      solution: proj.solution || proj.description || "",
+      modules: Array.isArray(proj.modules) ? proj.modules : [],
+      stack: Array.isArray(proj.tech) ? proj.tech : [],
+      githubLabel: proj.github_label || "View Source",
+      githubUrl: proj.github_url || GITHUB_URL,
+    };
+  });
 
   /* ------------------------------------------------------------------------
      Toast Notification Helper
@@ -85,9 +102,7 @@
     const docHeight =
       document.documentElement.scrollHeight - window.innerHeight;
 
-    if (header) {
-      header.classList.toggle("scrolled", scrollTop > 24);
-    }
+    if (header) header.classList.toggle("scrolled", scrollTop > 24);
     if (progressBar && docHeight > 0) {
       const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
       progressBar.style.width = `${pct.toFixed(2)}%`;
@@ -114,11 +129,9 @@
 
   if (navToggle) {
     navToggle.addEventListener("click", () => {
-      const expanded = navToggle.getAttribute("aria-expanded") === "true";
-      setMenuOpen(!expanded);
+      setMenuOpen(navToggle.getAttribute("aria-expanded") !== "true");
     });
   }
-
   mobileLinks.forEach((link) => {
     link.addEventListener("click", () => setMenuOpen(false));
   });
@@ -136,8 +149,7 @@
           if (!entry.isIntersecting) return;
           const id = entry.target.id;
           navLinks.forEach((link) => {
-            const href = link.getAttribute("href");
-            link.classList.toggle("active", href === `#${id}`);
+            link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
           });
         });
       },
@@ -150,15 +162,13 @@
      Hero Role Typewriter Animation
      ------------------------------------------------------------------------ */
   const roleTarget = document.getElementById("typed-role");
-  const roles = [
-    "Full Stack Developer",
-    "Frontend Developer",
-    "CSE (AI) Diploma Scholar",
-    "Python & Web Builder",
-  ];
+  const roles =
+    Array.isArray(CFG.roles) && CFG.roles.length > 0
+      ? CFG.roles
+      : ["Full Stack Developer", "Frontend Developer"];
 
   if (roleTarget) {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || roles.length === 1) {
       roleTarget.textContent = roles[0];
     } else {
       let roleIdx = 0;
@@ -201,10 +211,8 @@
     spotlightCards.forEach((card) => {
       card.addEventListener("mousemove", (event) => {
         const rect = card.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
-        card.style.setProperty("--mouse-x", `${x}px`);
-        card.style.setProperty("--mouse-y", `${y}px`);
+        card.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`);
+        card.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`);
       });
     });
 
@@ -223,7 +231,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Subtle Ambient Particle Network Canvas
+     Subtle Ambient Particle Network Canvas (theme-aware)
      ------------------------------------------------------------------------ */
   const canvas = document.getElementById("particles-canvas");
   if (canvas && !prefersReducedMotion) {
@@ -236,7 +244,7 @@
     function resizeCanvas() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-      const targetCount = Math.min(46, Math.max(18, Math.floor(width / 36)));
+      const targetCount = Math.min(44, Math.max(16, Math.floor(width / 38)));
       particles.length = 0;
       for (let i = 0; i < targetCount; i += 1) {
         particles.push({
@@ -245,19 +253,20 @@
           vx: (Math.random() - 0.5) * 0.28,
           vy: (Math.random() - 0.5) * 0.28,
           r: Math.random() * 1.6 + 0.6,
-          hue: i % 3 === 0 ? "168, 85, 247" : "56, 189, 248",
+          alt: i % 3 === 0,
         });
       }
     }
 
     function drawParticles() {
+      const isLight =
+        document.documentElement.getAttribute("data-theme") === "light";
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-
         if (p.x < -10) p.x = width + 10;
         if (p.x > width + 10) p.x = -10;
         if (p.y < -10) p.y = height + 10;
@@ -265,19 +274,20 @@
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${p.hue}, 0.48)`;
+        const rgb = p.alt
+          ? isLight ? "124, 58, 237" : "168, 85, 247"
+          : isLight ? "37, 99, 235" : "56, 189, 248";
+        ctx.fillStyle = `rgba(${rgb}, ${isLight ? 0.34 : 0.48})`;
         ctx.fill();
 
         for (let j = i + 1; j < particles.length; j += 1) {
           const q = particles[j];
-          const dx = p.x - q.x;
-          const dy = p.y - q.y;
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.hypot(p.x - q.x, p.y - q.y);
           if (dist < 130) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 130) * 0.14})`;
+            ctx.strokeStyle = `rgba(${isLight ? "37, 99, 235" : "99, 102, 241"}, ${(1 - dist / 130) * (isLight ? 0.1 : 0.14)})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }
@@ -330,8 +340,7 @@
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const fill = entry.target;
-          const target = fill.getAttribute("data-level") || "0";
-          fill.style.width = `${target}%`;
+          fill.style.width = `${fill.getAttribute("data-level") || "0"}%`;
           observer.unobserve(fill);
         });
       },
@@ -346,7 +355,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Skills Category Filter
+     Skills & Projects Category Filters
      ------------------------------------------------------------------------ */
   const skillTabs = document.querySelectorAll("[data-skill-filter]");
   const skillCards = document.querySelectorAll("[data-skill-category]");
@@ -366,17 +375,12 @@
         if (show) {
           card.classList.add("in-view");
           const meter = card.querySelector(".meter-fill");
-          if (meter) {
-            meter.style.width = `${meter.getAttribute("data-level") || "0"}%`;
-          }
+          if (meter) meter.style.width = `${meter.getAttribute("data-level") || "0"}%`;
         }
       });
     });
   });
 
-  /* ------------------------------------------------------------------------
-     Projects Filter
-     ------------------------------------------------------------------------ */
   const projectTabs = document.querySelectorAll("[data-project-filter]");
   const projectCards = document.querySelectorAll("[data-project-category]");
 
@@ -389,9 +393,7 @@
         btn.setAttribute("aria-selected", String(active));
       });
       projectCards.forEach((card) => {
-        const cats = (card.getAttribute("data-project-category") || "").split(
-          " "
-        );
+        const cats = (card.getAttribute("data-project-category") || "").split(" ");
         const show = filter === "all" || cats.includes(filter);
         card.classList.toggle("is-hidden", !show);
         if (show) card.classList.add("in-view");
@@ -439,10 +441,9 @@
     });
 
     modalGithub.href = data.githubUrl;
-    const modalGithubText = modalGithub.querySelector("svg")?.nextSibling;
-    if (modalGithubText) {
-      modalGithubText.textContent = ` ${data.githubLabel}`;
-    }
+    const labelNode = modalGithub.querySelector("svg")?.nextSibling;
+    if (labelNode) labelNode.textContent = ` ${data.githubLabel}`;
+
     modalBackdrop.classList.add("open");
     modalBackdrop.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
@@ -465,10 +466,7 @@
     });
   });
 
-  if (modalCloseBtn) {
-    modalCloseBtn.addEventListener("click", closeProjectModal);
-  }
-
+  if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeProjectModal);
   if (modalBackdrop) {
     modalBackdrop.addEventListener("click", (event) => {
       if (event.target === modalBackdrop) closeProjectModal();
@@ -504,13 +502,13 @@
     btn.addEventListener("click", (event) => {
       event.preventDefault();
       showToast(
-        "LinkedIn profile link will be added soon. Feel free to reach out via Email or GitHub!"
+        "LinkedIn profile link will be added soon. You can add it anytime in /admin!"
       );
     });
   });
 
   /* ------------------------------------------------------------------------
-     Contact Form Validation & Python Backend Submission
+     Contact Form Validation & Submission
      ------------------------------------------------------------------------ */
   const contactForm = document.getElementById("contact-form");
   const formStatus = document.getElementById("form-status");
@@ -523,12 +521,6 @@
     if (errEl) errEl.textContent = message || "";
   }
 
-  function clearFormErrors() {
-    ["name", "email", "subject", "message"].forEach((name) =>
-      setFieldError(name, "")
-    );
-  }
-
   function showFormStatus(type, message) {
     if (!formStatus) return;
     formStatus.className = `form-status show ${type}`;
@@ -538,16 +530,16 @@
   if (contactForm) {
     contactForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      clearFormErrors();
+      ["name", "email", "subject", "message"].forEach((n) => setFieldError(n, ""));
       if (formStatus) formStatus.className = "form-status";
 
-      const formData = new FormData(contactForm);
+      const fd = new FormData(contactForm);
       const payload = {
-        name: String(formData.get("name") || "").trim(),
-        email: String(formData.get("email") || "").trim(),
-        subject: String(formData.get("subject") || "").trim(),
-        message: String(formData.get("message") || "").trim(),
-        website: String(formData.get("website") || "").trim(),
+        name: String(fd.get("name") || "").trim(),
+        email: String(fd.get("email") || "").trim(),
+        subject: String(fd.get("subject") || "").trim(),
+        message: String(fd.get("message") || "").trim(),
+        website: String(fd.get("website") || "").trim(),
       };
 
       let hasError = false;
@@ -559,18 +551,10 @@
         setFieldError("email", "Please enter a valid email address.");
         hasError = true;
       }
-      if (payload.subject.length > 150) {
-        setFieldError("subject", "Subject must be 150 characters or fewer.");
-        hasError = true;
-      }
       if (payload.message.length < 10) {
-        setFieldError(
-          "message",
-          "Please write a brief message (at least 10 characters)."
-        );
+        setFieldError("message", "Please write a brief message (at least 10 characters).");
         hasError = true;
       }
-
       if (hasError) {
         showFormStatus("error", "Please fix the highlighted fields above.");
         return;
@@ -580,38 +564,24 @@
       submitBtn.disabled = true;
 
       try {
-        const response = await fetch("/api/contact", {
+        const res = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const data = await response.json().catch(() => ({}));
-
-        if (response.ok && data.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
           contactForm.reset();
-          showFormStatus(
-            "success",
-            data.message ||
-              "Message sent successfully! Hari will reply soon."
-          );
+          showFormStatus("success", data.message || "Message sent successfully!");
           showToast("Message delivered successfully!");
         } else {
           if (data.errors && typeof data.errors === "object") {
-            Object.entries(data.errors).forEach(([field, msg]) => {
-              setFieldError(field, String(msg));
-            });
+            Object.entries(data.errors).forEach(([k, v]) => setFieldError(k, String(v)));
           }
-          showFormStatus(
-            "error",
-            data.error ||
-              "Something went wrong. Please email harigollapalli729@gmail.com directly."
-          );
+          showFormStatus("error", data.error || `Please email directly at ${CONTACT_EMAIL}.`);
         }
       } catch {
-        showFormStatus(
-          "error",
-          `Could not reach the backend server. You can email directly at ${CONTACT_EMAIL}.`
-        );
+        showFormStatus("error", `Could not reach server. Email directly at ${CONTACT_EMAIL}.`);
       } finally {
         submitBtn.classList.remove("loading");
         submitBtn.disabled = false;
@@ -620,24 +590,14 @@
 
     ["name", "email", "subject", "message"].forEach((field) => {
       const input = contactForm.querySelector(`[name="${field}"]`);
-      if (input) {
-        input.addEventListener("input", () => setFieldError(field, ""));
-      }
+      if (input) input.addEventListener("input", () => setFieldError(field, ""));
     });
   }
 
-  /* ------------------------------------------------------------------------
-     Resume Download Toast Feedback
-     ------------------------------------------------------------------------ */
   document.querySelectorAll("[data-resume-download]").forEach((link) => {
-    link.addEventListener("click", () => {
-      showToast("Downloading Hari's Resume PDF...");
-    });
+    link.addEventListener("click", () => showToast("Downloading Resume PDF..."));
   });
 
-  /* ------------------------------------------------------------------------
-     Back to Top Smooth Action
-     ------------------------------------------------------------------------ */
   const backToTopBtn = document.getElementById("back-to-top");
   if (backToTopBtn) {
     backToTopBtn.addEventListener("click", () => {
